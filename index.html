@@ -213,77 +213,6 @@ const EX = [
    {tag:"Готово", cls:"fin", ops:[],
     note:"<p>Вывод построен. Сначала 1-я эвристика разобрала импликации, затем 0-я разбила конъюнкцию на две цели.</p>"}
   ]},
- {key:"lem", grp:2, title:"⊢ p ∨ ¬p",
-  task:"Докажите: <b>⊢ p ∨ ¬p</b>",
-  steps:[
-   {tag:"Начало", ops:[{goal:"G0",d:0,f:"p ∨ ¬p"}],
-    note:"<p>Записываем цель. Её главный знак — <span class='m'>∨</span>: это не импликация и не конъюнкция.</p><p>Получить её прямо по <b>∨в</b> нельзя: для этого нужно сначала иметь <span class='m'>p</span> или <span class='m'>¬p</span>, а без посылок не получить ни то, ни другое.</p>"},
-   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬(p ∨ ¬p)",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"⊥"},{goal:"G0a",before:"G0",d:0,f:"¬¬(p ∨ ¬p)"}],
-    note:"<p>Поэтому сразу применяем <b>2-ю эвристику</b>: допускаем отрицание цели <span class='m'>¬(p ∨ ¬p)</span>, новая цель — <span class='m'>⊥</span>.</p><p>Потом по ¬в получим <span class='m'>¬¬(p ∨ ¬p)</span>, а по ¬и — саму цель.</p>"},
-   {tag:"Ищем противоречие", ops:[{goal:"G1b",before:"G1",d:1,f:"¬p"},{goal:"G1a",before:"G1",d:1,f:"p ∨ ¬p"}],
-    note:"<p>Как получить <span class='m'>⊥</span>? У нас есть <span class='m'>¬(p ∨ ¬p)</span>; противоречие с ней даст сама формула <span class='m'>p ∨ ¬p</span>. Её можно получить по ∨в из <span class='m'>¬p</span>. Ставим две промежуточные цели: <span class='m'>¬p</span>, затем <span class='m'>p ∨ ¬p</span>.</p>"},
-   {tag:"Цель ¬p: допущение", ops:[{add:"H2",g:"G2",before:"G1b",d:2,f:"p",hyp:1,j:"допущение"},{goal:"G2",before:"G1b",d:2,f:"⊥"}],
-    note:"<p>Отрицание получают правилом <b>¬в</b>: допускаем <span class='m'>p</span> и ищем противоречие.</p>"},
-   {tag:"Правило ∨в", ops:[{add:"L3",before:"G2",d:2,f:"p ∨ ¬p",j:"∨в {H2}"}], refs:["H2"],
-    note:"<p>Из <span class='m'>p</span> по <b>∨в</b> получаем <span class='m'>p ∨ ¬p</span>.</p>"},
-   {tag:"Правило ⊥в", ops:[{fill:"G2",j:"⊥в {L3}, {H1}"}], refs:["L3","H1"],
-    note:"<p><span class='m'>p ∨ ¬p</span> и <span class='m'>¬(p ∨ ¬p)</span> противоречат друг другу: <span class='m'>⊥</span>.</p>"},
-   {tag:"Правило ¬в", ops:[{fill:"G1b",j:"¬в {H2}–{G2}"}], refs:["H2","G2"],
-    note:"<p>Допущение <span class='m'>p</span> привело к противоречию, значит, по <b>¬в</b> — <span class='m'>¬p</span>.</p>"},
-   {tag:"Правило ∨в", ops:[{fill:"G1a",j:"∨в {G1b}"}], refs:["G1b"],
-    note:"<p>Из <span class='m'>¬p</span> по <b>∨в</b> получаем <span class='m'>p ∨ ¬p</span>.</p>"},
-   {tag:"Правило ⊥в", ops:[{fill:"G1",j:"⊥в {G1a}, {H1}"}], refs:["G1a","H1"],
-    note:"<p>Снова противоречие с допущением <span class='m'>¬(p ∨ ¬p)</span>: цель <span class='m'>⊥</span> достигнута.</p>"},
-   {tag:"Правило ¬в", ops:[{fill:"G0a",j:"¬в {H1}–{G1}"}], refs:["H1","G1"],
-    note:"<p>Закрываем допущение <span class='m'>¬(p ∨ ¬p)</span>: по <b>¬в</b> получаем <span class='m'>¬¬(p ∨ ¬p)</span>.</p>"},
-   {tag:"Правило ¬и", ops:[{fill:"G0",j:"¬и {G0a}"}], refs:["G0a"],
-    note:"<p>Снимаем двойное отрицание: <span class='m'>p ∨ ¬p</span>.</p>"},
-   {tag:"Готово", cls:"fin", ops:[],
-    note:"<p>Вывод построен: это косвенный вывод. Противоречие с допущением пришлось получать дважды — сначала внутри допущения <span class='m'>p</span>, потом снаружи.</p>"}
-  ]},
- {key:"clav", grp:2, title:"⊢ (¬p → p) → p",
-  task:"Докажите: <b>⊢ (¬p → p) → p</b>",
-  steps:[
-   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(¬p → p) → p"}],
-    note:"<p>Записываем цель. Главный знак — <span class='m'>→</span>.</p>"},
-   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬p → p",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"p"}],
-    note:"<p>Допускаем <span class='m'>¬p → p</span>, цель — <span class='m'>p</span>.</p><p>Прямо <span class='m'>p</span> не получить: чтобы применить →и к <span class='m'>¬p → p</span>, нужно иметь <span class='m'>¬p</span>.</p>"},
-   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"¬p",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"⊥"},{goal:"G1a",before:"G1",d:1,f:"¬¬p"}],
-    note:"<p>Допускаем отрицание цели <span class='m'>¬p</span>, цель — <span class='m'>⊥</span>. Заодно появилось и то, чего не хватало для →и.</p>"},
-   {tag:"Правило →и", ops:[{add:"L3",before:"G2",d:2,f:"p",j:"→и {H1}, {H2}"}], refs:["H1","H2"],
-    note:"<p>Из <span class='m'>¬p → p</span> и <span class='m'>¬p</span> получаем <span class='m'>p</span>.</p>"},
-   {tag:"Правило ⊥в", ops:[{fill:"G2",j:"⊥в {L3}, {H2}"}], refs:["L3","H2"],
-    note:"<p><span class='m'>p</span> и <span class='m'>¬p</span>: <span class='m'>⊥</span>.</p>"},
-   {tag:"Правило ¬в", ops:[{fill:"G1a",j:"¬в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Получаем <span class='m'>¬¬p</span>.</p>"},
-   {tag:"Правило ¬и", ops:[{fill:"G1",j:"¬и {G1a}"}], refs:["G1a"], note:"<p>Снимаем двойное отрицание: <span class='m'>p</span>.</p>"},
-   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем первое допущение.</p>"},
-   {tag:"Готово", cls:"fin", ops:[],
-    note:"<p>Косвенный вывод. Это закон Клавия: если из «не <span class='m'>p</span>» следует <span class='m'>p</span>, то <span class='m'>p</span> верно.</p>"}
-  ]},
- {key:"peirce", grp:2, title:"⊢ ((p → q) → p) → p",
-  task:"Докажите: <b>⊢ ((p → q) → p) → p</b>",
-  steps:[
-   {tag:"Начало", ops:[{goal:"G0",d:0,f:"((p → q) → p) → p"}],
-    note:"<p>Записываем цель. Главный знак — <span class='m'>→</span>. Это трудный пример: эвристики придётся применять несколько раз.</p>"},
-   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"(p → q) → p",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"p"}],
-    note:"<p>Допускаем <span class='m'>(p → q) → p</span>, цель — <span class='m'>p</span>. Прямо не получить: для →и нужно <span class='m'>p → q</span>, а его нет.</p>"},
-   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"¬p",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"⊥"},{goal:"G1a",before:"G1",d:1,f:"¬¬p"}],
-    note:"<p>Допускаем <span class='m'>¬p</span>, цель — <span class='m'>⊥</span>.</p>"},
-   {tag:"План", ops:[{goal:"G2b",before:"G2",d:2,f:"p → q"},{goal:"G2c",before:"G2",d:2,f:"p"}],
-    note:"<p>Противоречие с <span class='m'>¬p</span> даст формула <span class='m'>p</span>. Её можно получить из строки 1 по →и, если сначала получить <span class='m'>p → q</span>. Ставим промежуточные цели: <span class='m'>p → q</span>, затем <span class='m'>p</span>.</p>"},
-   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H3",g:"G3",before:"G2b",d:3,f:"p",hyp:1,j:"допущение"},{goal:"G3",before:"G2b",d:3,f:"q"},{goal:"G3a",before:"G3",d:3,f:"⊥"}],
-    note:"<p>Цель <span class='m'>p → q</span> — импликация, применяем 1-ю эвристику ещё раз: допускаем <span class='m'>p</span>, цель — <span class='m'>q</span>.</p><p>Но у нас уже есть <span class='m'>¬p</span>: вместе с <span class='m'>p</span> это противоречие, а из него следует что угодно, в том числе <span class='m'>q</span>.</p>"},
-   {tag:"Правило ⊥в", ops:[{fill:"G3a",j:"⊥в {H3}, {H2}"}], refs:["H3","H2"], note:"<p><span class='m'>p</span> и <span class='m'>¬p</span>: <span class='m'>⊥</span>.</p>"},
-   {tag:"Правило ⊥и", ops:[{fill:"G3",j:"⊥и {G3a}"}], refs:["G3a"], note:"<p>Из <span class='m'>⊥</span> получаем <span class='m'>q</span>.</p>"},
-   {tag:"Правило →в", ops:[{fill:"G2b",j:"→в {H3}–{G3}"}], refs:["H3","G3"], note:"<p>Закрываем допущение <span class='m'>p</span>: получили <span class='m'>p → q</span>.</p>"},
-   {tag:"Правило →и", ops:[{fill:"G2c",j:"→и {H1}, {G2b}"}], refs:["H1","G2b"], note:"<p>Теперь из <span class='m'>(p → q) → p</span> и <span class='m'>p → q</span> получаем <span class='m'>p</span>.</p>"},
-   {tag:"Правило ⊥в", ops:[{fill:"G2",j:"⊥в {G2c}, {H2}"}], refs:["G2c","H2"], note:"<p><span class='m'>p</span> и <span class='m'>¬p</span>: <span class='m'>⊥</span>.</p>"},
-   {tag:"Правило ¬в", ops:[{fill:"G1a",j:"¬в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Получаем <span class='m'>¬¬p</span>.</p>"},
-   {tag:"Правило ¬и", ops:[{fill:"G1",j:"¬и {G1a}"}], refs:["G1a"], note:"<p>И <span class='m'>p</span>.</p>"},
-   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем первое допущение.</p>"},
-   {tag:"Готово", cls:"fin", ops:[],
-    note:"<p>Косвенный вывод. Внутри рассуждения от противного понадобилась ещё одна 1-я эвристика — для промежуточной цели <span class='m'>p → q</span>.</p>"}
-  ]},
  {key:"c1", grp:0, title:"p ∧ q ⊢ q ∧ p",
   task:"Докажите: <b>p ∧ q ⊢ q ∧ p</b>",
   steps:[
@@ -418,6 +347,57 @@ const EX = [
    {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Закрываем допущение <span class='m'>¬q</span>.</p>"},
    {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем первое допущение.</p>"},
    {tag:"Готово", cls:"fin", ops:[], note:"<p>Косвенный вывод: 1-я эвристика дважды, затем 2-я.</p>"}
+  ]},
+ {key:"k1", grp:2, title:"⊢ (¬p → ¬q) → (q → p)",
+  task:"Докажите: <b>⊢ (¬p → ¬q) → (q → p)</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(¬p → ¬q) → (q → p)"}], note:"<p>Записываем цель. Главный знак — <span class='m'>→</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬p → ¬q",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"q → p"}], note:"<p>Допускаем <span class='m'>¬p → ¬q</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"q",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"p"}],
+    note:"<p>Допускаем <span class='m'>q</span>, цель — <span class='m'>p</span>.</p><p>Это не импликация, и прямо её не получить: правило →и к строке 1 применить нельзя, потому что нет её антецедента <span class='m'>¬p</span>.</p>"},
+   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H3",g:"G3",before:"G2",d:3,f:"¬p",hyp:1,j:"допущение"},{goal:"G3",before:"G2",d:3,f:"⊥"},{goal:"G2a",before:"G2",d:2,f:"¬¬p"}],
+    note:"<p>По <b>2-й эвристике</b> допускаем отрицание цели <span class='m'>¬p</span>, цель — <span class='m'>⊥</span>. Заметьте: <span class='m'>¬p</span> — это как раз антецедент строки 1.</p>"},
+   {tag:"Правило →и", ops:[{add:"L4",before:"G3",d:3,f:"¬q",j:"→и {H1}, {H3}"}], refs:["H1","H3"], note:"<p>Из <span class='m'>¬p → ¬q</span> и <span class='m'>¬p</span> получаем <span class='m'>¬q</span>.</p>"},
+   {tag:"Правило ⊥в", ops:[{fill:"G3",j:"⊥в {H2}, {L4}"}], refs:["H2","L4"], note:"<p><span class='m'>¬q</span> и <span class='m'>q</span> противоречат друг другу: <span class='m'>⊥</span>.</p>"},
+   {tag:"Правило ¬в", ops:[{fill:"G2a",j:"¬в {H3}–{G3}"}], refs:["H3","G3"], note:"<p>Допущение <span class='m'>¬p</span> привело к противоречию: <span class='m'>¬¬p</span>.</p>"},
+   {tag:"Правило ¬и", ops:[{fill:"G2",j:"¬и {G2a}"}], refs:["G2a"], note:"<p>Снимаем двойное отрицание: <span class='m'>p</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Закрываем допущение <span class='m'>q</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем первое допущение.</p>"},
+   {tag:"Готово", cls:"fin", ops:[], note:"<p>Косвенный вывод: 1-я эвристика дважды, затем 2-я. Это одна из форм контрапозиции.</p>"}
+  ]},
+ {key:"k2", grp:2, title:"⊢ (¬q → p) → (¬p → q)",
+  task:"Докажите: <b>⊢ (¬q → p) → (¬p → q)</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(¬q → p) → (¬p → q)"}], note:"<p>Записываем цель. Главный знак — <span class='m'>→</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬q → p",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"¬p → q"}], note:"<p>Допускаем <span class='m'>¬q → p</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"¬p",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"q"}],
+    note:"<p>Допускаем <span class='m'>¬p</span>, цель — <span class='m'>q</span>.</p><p>Это не импликация, и прямо её не получить: правило →и к строке 1 применить нельзя, потому что нет её антецедента <span class='m'>¬q</span>.</p>"},
+   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H3",g:"G3",before:"G2",d:3,f:"¬q",hyp:1,j:"допущение"},{goal:"G3",before:"G2",d:3,f:"⊥"},{goal:"G2a",before:"G2",d:2,f:"¬¬q"}],
+    note:"<p>По <b>2-й эвристике</b> допускаем отрицание цели <span class='m'>¬q</span>, цель — <span class='m'>⊥</span>. Заметьте: <span class='m'>¬q</span> — это как раз антецедент строки 1.</p>"},
+   {tag:"Правило →и", ops:[{add:"L4",before:"G3",d:3,f:"p",j:"→и {H1}, {H3}"}], refs:["H1","H3"], note:"<p>Из <span class='m'>¬q → p</span> и <span class='m'>¬q</span> получаем <span class='m'>p</span>.</p>"},
+   {tag:"Правило ⊥в", ops:[{fill:"G3",j:"⊥в {L4}, {H2}"}], refs:["L4","H2"], note:"<p><span class='m'>p</span> и <span class='m'>¬p</span> противоречат друг другу: <span class='m'>⊥</span>.</p>"},
+   {tag:"Правило ¬в", ops:[{fill:"G2a",j:"¬в {H3}–{G3}"}], refs:["H3","G3"], note:"<p>Допущение <span class='m'>¬q</span> привело к противоречию: <span class='m'>¬¬q</span>.</p>"},
+   {tag:"Правило ¬и", ops:[{fill:"G2",j:"¬и {G2a}"}], refs:["G2a"], note:"<p>Снимаем двойное отрицание: <span class='m'>q</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Закрываем допущение <span class='m'>¬p</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем первое допущение.</p>"},
+   {tag:"Готово", cls:"fin", ops:[], note:"<p>Косвенный вывод: 1-я эвристика дважды, затем 2-я. Это одна из форм контрапозиции.</p>"}
+  ]},
+ {key:"k3", grp:2, title:"⊢ (¬q → ¬p) → (¬¬p → q)",
+  task:"Докажите: <b>⊢ (¬q → ¬p) → (¬¬p → q)</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(¬q → ¬p) → (¬¬p → q)"}], note:"<p>Записываем цель. Главный знак — <span class='m'>→</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬q → ¬p",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"¬¬p → q"}], note:"<p>Допускаем <span class='m'>¬q → ¬p</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"¬¬p",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"q"}],
+    note:"<p>Допускаем <span class='m'>¬¬p</span>, цель — <span class='m'>q</span>.</p><p>Это не импликация, и прямо её не получить: правило →и к строке 1 применить нельзя, потому что нет её антецедента <span class='m'>¬q</span>.</p>"},
+   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H3",g:"G3",before:"G2",d:3,f:"¬q",hyp:1,j:"допущение"},{goal:"G3",before:"G2",d:3,f:"⊥"},{goal:"G2a",before:"G2",d:2,f:"¬¬q"}],
+    note:"<p>По <b>2-й эвристике</b> допускаем отрицание цели <span class='m'>¬q</span>, цель — <span class='m'>⊥</span>. Заметьте: <span class='m'>¬q</span> — это как раз антецедент строки 1.</p>"},
+   {tag:"Правило →и", ops:[{add:"L4",before:"G3",d:3,f:"¬p",j:"→и {H1}, {H3}"}], refs:["H1","H3"], note:"<p>Из <span class='m'>¬q → ¬p</span> и <span class='m'>¬q</span> получаем <span class='m'>¬p</span>.</p>"},
+   {tag:"Правило ⊥в", ops:[{fill:"G3",j:"⊥в {L4}, {H2}"}], refs:["L4","H2"], note:"<p><span class='m'>¬p</span> и <span class='m'>¬¬p</span> противоречат друг другу: <span class='m'>⊥</span>.</p>"},
+   {tag:"Правило ¬в", ops:[{fill:"G2a",j:"¬в {H3}–{G3}"}], refs:["H3","G3"], note:"<p>Допущение <span class='m'>¬q</span> привело к противоречию: <span class='m'>¬¬q</span>.</p>"},
+   {tag:"Правило ¬и", ops:[{fill:"G2",j:"¬и {G2a}"}], refs:["G2a"], note:"<p>Снимаем двойное отрицание: <span class='m'>q</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Закрываем допущение <span class='m'>¬¬p</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем первое допущение.</p>"},
+   {tag:"Готово", cls:"fin", ops:[], note:"<p>Косвенный вывод: 1-я эвристика дважды, затем 2-я. Это одна из форм контрапозиции.</p>"}
   ]}
 ];
 
@@ -483,7 +463,7 @@ function pick(i,step){
   render();
 }
 
-const ORDER=["c1","c2","c3","c4","h0","i1","h1","i3","i4","i5","h2","n2","clav","lem","peirce"];
+const ORDER=["c1","c2","c3","c4","h0","i1","h1","i3","i4","i5","h2","k1","n2","k2","k3"];
 EX.sort((a,b)=>ORDER.indexOf(a.key)-ORDER.indexOf(b.key));
 const GRP=["0-я эвристика: цель — конъюнкция","1-я эвристика: цель — импликация","2-я эвристика: от противного"];
 $("tabs").innerHTML=GRP.map((g,gi)=>"<div class='grp'><span class='grp-name'>"+g+"</span>"+EX.map((e,i)=>e.grp===gi?"<button type='button' data-i='"+i+"'>"+e.title+"</button>":"").join("")+"</div>").join("");
