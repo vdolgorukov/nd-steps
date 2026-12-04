@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вывод по шагам</title>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1f2328; --muted:#6a6f76; --line:#d8d4cc;
+  --accent:#2f5fb3; --accent-soft:#e7eefb; --new:#fff1b8; --ref:#dbe8ff; --goal:#b45309; --goal-soft:#fdf3e7;
+  --done:#1f7a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181c; --panel:#1e2126; --ink:#e6e6e3; --muted:#9aa0a8; --line:#383c44;
+    --accent:#8fb2ff; --accent-soft:#25324a; --new:#4a4120; --ref:#23344f; --goal:#f0a04b; --goal-soft:#3a2c1c;
+    --done:#5fd39a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181c; --panel:#1e2126; --ink:#e6e6e3; --muted:#9aa0a8; --line:#383c44;
+  --accent:#8fb2ff; --accent-soft:#25324a; --new:#4a4120; --ref:#23344f; --goal:#f0a04b; --goal-soft:#3a2c1c;
+  --done:#5fd39a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.45rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:.95rem}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.task b{font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;font-weight:normal;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px;font-weight:600}
+.proof{overflow-x:auto}
+table.fitch{border-collapse:collapse;font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;font-size:1.08rem}
+table.fitch td{padding:3px 6px;vertical-align:middle;white-space:nowrap}
+td.num{color:var(--muted);text-align:right;width:2.2em;font-family:system-ui,sans-serif;font-size:.9rem}
+td.just{color:var(--muted);font-family:system-ui,sans-serif;font-size:.88rem;padding-left:18px;white-space:normal!important;min-width:9em}
+.cg{white-space:nowrap;display:inline-block}
+@media (max-width:520px){td.just{padding-left:8px}table.fitch td{padding:3px 3px}}
+.f{display:flex;align-items:stretch}
+.bar{width:14px;flex:none;border-left:1.5px solid var(--ink);margin-top:-3px;margin-bottom:-3px}
+.txt{padding:1px 4px;border-radius:4px}
+.hyp .txt{border-bottom:1.5px solid var(--ink)}
+.cg{font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;font-size:1rem}
+.cg.open{color:var(--goal);background:var(--goal-soft);border:1px dashed var(--goal);border-radius:4px;padding:0 4px}
+tr.goal .txt{color:var(--goal);background:var(--goal-soft);border:1px dashed var(--goal)}
+tr.goal td.num::after{content:"?";color:var(--goal);font-weight:600}
+tr.new td{background:var(--new)}
+tr.ref td{background:var(--ref)}
+tr.new td:first-child,tr.ref td:first-child{border-radius:6px 0 0 6px}
+tr.new td:last-child,tr.ref td:last-child{border-radius:0 6px 6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:.82rem;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.lg-new::before{background:var(--new)} .lg-ref::before{background:var(--ref)} .lg-goal::before{background:var(--goal-soft);border:1px dashed var(--goal)}
+.step-tag{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:8px}
+.step-tag.h0,.step-tag.h1,.step-tag.h2{background:var(--goal-soft);color:var(--goal)}
+.step-tag.fin{background:transparent;color:var(--done);border:1px solid var(--done)}
+#note p{margin:0 0 8px}
+#note .m{font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;white-space:nowrap}
+.goals ol{margin:4px 0 0;padding-left:20px}
+.goals li{font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;color:var(--goal)}
+.goals .empty{color:var(--done)}
+.nav{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}
+.nav button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;min-width:44px}
+.nav button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav button:disabled{opacity:.4;cursor:default}
+.counter{color:var(--muted);font-size:.92rem}
+.dots{display:flex;gap:5px;flex-wrap:wrap;flex:1 1 160px;min-width:0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}
+.dots i.on{background:var(--accent)}
+.help{color:var(--muted);font-size:.85rem;margin-top:18px}
+.help summary{cursor:pointer}
+.help dl{margin:8px 0 0}
+.help dt{font-weight:600;color:var(--ink)}
+.help dd{margin:0 0 6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Как искать вывод: эвристики по шагам</h1>
+<p class="sub">Натуральное исчисление для логики высказываний. Листайте кадры кнопками или стрелками ← → на клавиатуре.</p>
+
+<div class="tabs" id="tabs" role="group" aria-label="Пример"></div>
+<div class="task" id="task"></div>
+
+<div class="grid">
+  <section class="card proof" aria-label="Вывод">
+    <h2>Вывод</h2>
+    <div id="proof"></div>
+    <div class="legend"><span class="lg-new">что появилось на этом шаге</span><span class="lg-ref">на какие строки опираемся</span><span class="lg-goal">цель, которую ещё нужно получить</span></div>
+  </section>
+  <section class="card" aria-live="polite">
+    <h2>Что делаем</h2>
+    <div id="tag"></div>
+    <div id="note"></div>
+    <div class="goals" id="goals"></div>
+  </section>
+</div>
+
+<div class="nav">
+  <button id="first" aria-label="В начало">⏮</button>
+  <button id="prev" aria-label="Назад">← Назад</button>
+  <button id="next" class="primary" aria-label="Дальше">Дальше →</button>
+  <span class="counter" id="counter"></span>
+  <div class="dots" id="dots"></div>
+</div>
+
+<details class="help">
+  <summary>Эвристики и правила, которые здесь используются</summary>
+  <dl>
+    <dt>0-я эвристика (конъюнкция)</dt><dd>Если цель — A ∧ B, получите отдельно A и B, затем соедините их правилом ∧в.</dd>
+    <dt>1-я эвристика (импликация)</dt><dd>Если цель — A → B, допустите A; новая цель — B. Получив B, снимите допущение правилом →в.</dd>
+    <dt>2-я эвристика (от противного)</dt><dd>Применяется после 1-й. Если цель B не импликация и её не получить прямо, допустите ¬B; новая цель — ⊥. Получив ⊥, по ¬в получите ¬¬B, затем по ¬и — B.</dd>
+    <dt>→и</dt><dd>Из A и A → B получаем B.</dd>
+    <dt>→в</dt><dd>Если из допущения A получено B, записываем A → B и закрываем допущение.</dd>
+    <dt>¬в</dt><dd>Если из допущения A получено ⊥, записываем ¬A и закрываем допущение.</dd>
+    <dt>¬и</dt><dd>Из ¬¬A получаем A.</dd>
+    <dt>⊥в</dt><dd>Из A и ¬A получаем ⊥ (противоречие).</dd>
+    <dt>∧в, ∨в</dt><dd>Из A и B получаем A ∧ B; из A (или из B) получаем A ∨ B.</dd>
+  </dl>
+</details>
+</main>
+
+<script>
+/* Each example is a list of steps. A step changes the proof (list of rows) and explains why.
+   Row: {id, d: depth (number of vertical bars), f: formula, hyp: assumption?, goal: still a goal?, j: justification}
+   In j, {id} is replaced by the current line number of that row. */
+const EX = [
+ {key:"h1", title:"1. Прямой вывод (1-я эвристика)",
+  task:"Докажите: <b>⊢ (p → q) → ((q → r) → (p → r))</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(p → q) → ((q → r) → (p → r))"}],
+    note:"<p>Посылок нет. Запишем внизу то, что нужно получить, — <b>цель</b>. Пока это не строка вывода, а пустое место с вопросом.</p><p>Смотрим на главный знак цели: это <span class='m'>→</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"p → q",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"(q → r) → (p → r)"}],
+    note:"<p>Цель — импликация. По 1-й эвристике <b>допускаем её антецедент</b> <span class='m'>p → q</span> (открываем вертикальную черту).</p><p>Новая цель внутри допущения — консеквент <span class='m'>(q → r) → (p → r)</span>. Записываем её справа от допущения: «ц:» — это цель. Старая цель получится в самом конце, когда мы закроем допущение.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"q → r",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"p → r"}],
+    note:"<p>Новая цель — снова импликация. Снова допускаем антецедент <span class='m'>q → r</span>, новая цель — <span class='m'>p → r</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H3",g:"G3",before:"G2",d:3,f:"p",hyp:1,j:"допущение"},{goal:"G3",before:"G2",d:3,f:"r"}],
+    note:"<p>И ещё раз: допускаем <span class='m'>p</span>, цель — <span class='m'>r</span>.</p><p>Цель <span class='m'>r</span> — уже не импликация, поэтому 1-я эвристика закончилась. Теперь ищем, как получить <span class='m'>r</span> из того, что у нас есть.</p>"},
+   {tag:"Правило →и", ops:[{add:"L4",before:"G3",d:3,f:"q",j:"→и {H1}, {H3}"}], refs:["H1","H3"],
+    note:"<p>У нас есть <span class='m'>p → q</span> и <span class='m'>p</span>. По правилу <b>→и</b> (если есть импликация и её антецедент, можно записать консеквент) получаем <span class='m'>q</span>.</p>"},
+   {tag:"Правило →и", ops:[{fill:"G3",j:"→и {H2}, {L4}"}], refs:["H2","L4"],
+    note:"<p>Теперь есть <span class='m'>q → r</span> и <span class='m'>q</span>. По <b>→и</b> получаем <span class='m'>r</span> — это и была цель. Знак вопроса исчезает.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G2",j:"→в {H3}–{G3}"}], refs:["H3","G3"],
+    note:"<p>Из допущения <span class='m'>p</span> мы получили <span class='m'>r</span>. По правилу <b>→в</b> записываем <span class='m'>p → r</span> и <b>закрываем</b> это допущение: черта заканчивается.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"],
+    note:"<p>Так же закрываем допущение <span class='m'>q → r</span>: получаем <span class='m'>(q → r) → (p → r)</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"],
+    note:"<p>И последнее допущение <span class='m'>p → q</span>. Получаем исходную цель. Последняя строка не зависит ни от одного допущения.</p>"},
+   {tag:"Готово", cls:"fin", ops:[],
+    note:"<p>Вывод построен. Мы ни разу не допускали отрицание цели, поэтому вывод <b>прямой</b>: в нём работала только 1-я эвристика.</p><p>Обратите внимание: допущения снимаются в порядке, обратном тому, в котором их делали.</p>"}
+  ]},
+ {key:"h2", title:"2. От противного (2-я эвристика)",
+  task:"Докажите: <b>⊢ (¬q → ¬p) → (p → q)</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(¬q → ¬p) → (p → q)"}],
+    note:"<p>Записываем цель внизу. Главный знак — <span class='m'>→</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬q → ¬p",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"p → q"}],
+    note:"<p>Допускаем антецедент <span class='m'>¬q → ¬p</span>, новая цель — <span class='m'>p → q</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"p",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"q"}],
+    note:"<p>Цель снова импликация: допускаем <span class='m'>p</span>, цель — <span class='m'>q</span>.</p><p>Теперь цель — не импликация. Можно ли получить <span class='m'>q</span> прямо? У нас есть <span class='m'>¬q → ¬p</span> и <span class='m'>p</span>, но ни одно правило не даёт из них <span class='m'>q</span>.</p>"},
+   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H3",g:"G3",before:"G2",d:3,f:"¬q",hyp:1,j:"допущение"},{goal:"G3",before:"G2",d:3,f:"⊥"},{goal:"G2a",before:"G2",d:2,f:"¬¬q"}],
+    note:"<p>Прямо не получается — применяем <b>2-ю эвристику</b>: допускаем отрицание цели, <span class='m'>¬q</span>. Новая цель — <b>противоречие</b> <span class='m'>⊥</span>.</p><p>Цель <span class='m'>⊥</span> записана справа от допущения. План на потом: из <span class='m'>⊥</span> по ¬в получим <span class='m'>¬¬q</span>, а из него по ¬и — <span class='m'>q</span>. Поэтому под чертой появилась ещё одна цель — <span class='m'>¬¬q</span>.</p>"},
+   {tag:"Правило →и", ops:[{add:"L4",before:"G3",d:3,f:"¬p",j:"→и {H1}, {H3}"}], refs:["H1","H3"],
+    note:"<p>Есть <span class='m'>¬q → ¬p</span> и <span class='m'>¬q</span>. По <b>→и</b> получаем <span class='m'>¬p</span>.</p>"},
+   {tag:"Правило ⊥в", ops:[{fill:"G3",j:"⊥в {H2}, {L4}"}], refs:["H2","L4"],
+    note:"<p>Теперь у нас есть и <span class='m'>p</span> (строка выше), и <span class='m'>¬p</span>. Формула и её отрицание — это противоречие: по <b>⊥в</b> записываем <span class='m'>⊥</span>. Цель достигнута.</p>"},
+   {tag:"Правило ¬в", ops:[{fill:"G2a",j:"¬в {H3}–{G3}"}], refs:["H3","G3"],
+    note:"<p>Допущение <span class='m'>¬q</span> привело к противоречию. По <b>¬в</b> записываем его отрицание <span class='m'>¬¬q</span> и закрываем допущение.</p>"},
+   {tag:"Правило ¬и", ops:[{fill:"G2",j:"¬и {G2a}"}], refs:["G2a"],
+    note:"<p>По <b>¬и</b> снимаем двойное отрицание: <span class='m'>q</span>. Это цель, ради которой мы рассуждали от противного.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"],
+    note:"<p>Из допущения <span class='m'>p</span> получено <span class='m'>q</span>: по <b>→в</b> записываем <span class='m'>p → q</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"],
+    note:"<p>Закрываем первое допущение и получаем исходную формулу.</p>"},
+   {tag:"Готово", cls:"fin", ops:[],
+    note:"<p>Вывод построен. В нём допускалось отрицание цели, поэтому он <b>косвенный</b> (от противного).</p><p>Порядок важен: 2-ю эвристику мы применили не ко всей формуле, а к цели <span class='m'>q</span>, которая осталась после 1-й эвристики. Так вывод получается короче.</p>"}
+  ]},
+ {key:"h0", title:"3. Конъюнкция (0-я эвристика)",
+  task:"Докажите: <b>⊢ (p → q) → ((p → r) → (p → (q ∧ r)))</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"(p → q) → ((p → r) → (p → (q ∧ r)))"}],
+    note:"<p>Записываем цель. Главный знак — <span class='m'>→</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"p → q",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"(p → r) → (p → (q ∧ r))"}],
+    note:"<p>Допускаем <span class='m'>p → q</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H2",g:"G2",before:"G1",d:2,f:"p → r",hyp:1,j:"допущение"},{goal:"G2",before:"G1",d:2,f:"p → (q ∧ r)"}],
+    note:"<p>Допускаем <span class='m'>p → r</span>.</p>"},
+   {tag:"1-я эвристика", cls:"h1", ops:[{add:"H3",g:"G3",before:"G2",d:3,f:"p",hyp:1,j:"допущение"},{goal:"G3",before:"G2",d:3,f:"q ∧ r"}],
+    note:"<p>Допускаем <span class='m'>p</span>. Цель — <span class='m'>q ∧ r</span>. Её главный знак — <span class='m'>∧</span>, а не <span class='m'>→</span>.</p>"},
+   {tag:"0-я эвристика", cls:"h0", ops:[{goal:"G3a",before:"G3",d:3,f:"q"},{goal:"G3b",before:"G3",d:3,f:"r"}],
+    note:"<p>Цель — конъюнкция. По <b>0-й эвристике</b> разбиваем её на две отдельные цели: сначала получим <span class='m'>q</span>, потом <span class='m'>r</span>, а затем соединим их.</p>"},
+   {tag:"Правило →и", ops:[{fill:"G3a",j:"→и {H1}, {H3}"}], refs:["H1","H3"],
+    note:"<p>Из <span class='m'>p → q</span> и <span class='m'>p</span> по <b>→и</b> получаем <span class='m'>q</span>. Первая цель достигнута.</p>"},
+   {tag:"Правило →и", ops:[{fill:"G3b",j:"→и {H2}, {H3}"}], refs:["H2","H3"],
+    note:"<p>Из <span class='m'>p → r</span> и <span class='m'>p</span> получаем <span class='m'>r</span>. Вторая цель достигнута.</p>"},
+   {tag:"Правило ∧в", ops:[{fill:"G3",j:"∧в {G3a}, {G3b}"}], refs:["G3a","G3b"],
+    note:"<p>По <b>∧в</b> соединяем <span class='m'>q</span> и <span class='m'>r</span> в <span class='m'>q ∧ r</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G2",j:"→в {H3}–{G3}"}], refs:["H3","G3"], note:"<p>Закрываем допущение <span class='m'>p</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G1",j:"→в {H2}–{G2}"}], refs:["H2","G2"], note:"<p>Закрываем допущение <span class='m'>p → r</span>.</p>"},
+   {tag:"Правило →в", ops:[{fill:"G0",j:"→в {H1}–{G1}"}], refs:["H1","G1"], note:"<p>Закрываем допущение <span class='m'>p → q</span>.</p>"},
+   {tag:"Готово", cls:"fin", ops:[],
+    note:"<p>Вывод построен. Сначала 1-я эвристика разобрала импликации, затем 0-я разбила конъюнкцию на две цели.</p>"}
+  ]},
+ {key:"lem", title:"4. Закон исключённого третьего",
+  task:"Докажите: <b>⊢ p ∨ ¬p</b>",
+  steps:[
+   {tag:"Начало", ops:[{goal:"G0",d:0,f:"p ∨ ¬p"}],
+    note:"<p>Записываем цель. Её главный знак — <span class='m'>∨</span>: это не импликация и не конъюнкция.</p><p>Получить её прямо по <b>∨в</b> нельзя: для этого нужно сначала иметь <span class='m'>p</span> или <span class='m'>¬p</span>, а без посылок не получить ни то, ни другое.</p>"},
+   {tag:"2-я эвристика", cls:"h2", ops:[{add:"H1",g:"G1",before:"G0",d:1,f:"¬(p ∨ ¬p)",hyp:1,j:"допущение"},{goal:"G1",before:"G0",d:1,f:"⊥"},{goal:"G0a",before:"G0",d:0,f:"¬¬(p ∨ ¬p)"}],
+    note:"<p>Поэтому сразу применяем <b>2-ю эвристику</b>: допускаем отрицание цели <span class='m'>¬(p ∨ ¬p)</span>, новая цель — <span class='m'>⊥</span>.</p><p>Потом по ¬в получим <span class='m'>¬¬(p ∨ ¬p)</span>, а по ¬и — саму цель.</p>"},
+   {tag:"Ищем противоречие", ops:[{goal:"G1b",before:"G1",d:1,f:"¬p"},{goal:"G1a",before:"G1",d:1,f:"p ∨ ¬p"}],
+    note:"<p>Как получить <span class='m'>⊥</span>? У нас есть <span class='m'>¬(p ∨ ¬p)</span>; противоречие с ней даст сама формула <span class='m'>p ∨ ¬p</span>. Её можно получить по ∨в из <span class='m'>¬p</span>. Ставим две промежуточные цели: <span class='m'>¬p</span>, затем <span class='m'>p ∨ ¬p</span>.</p>"},
+   {tag:"Цель ¬p: допущение", ops:[{add:"H2",g:"G2",before:"G1b",d:2,f:"p",hyp:1,j:"допущение"},{goal:"G2",before:"G1b",d:2,f:"⊥"}],
+    note:"<p>Отрицание получают правилом <b>¬в</b>: допускаем <span class='m'>p</span> и ищем противоречие.</p>"},
+   {tag:"Правило ∨в", ops:[{add:"L3",before:"G2",d:2,f:"p ∨ ¬p",j:"∨в {H2}"}], refs:["H2"],
+    note:"<p>Из <span class='m'>p</span> по <b>∨в</b> получаем <span class='m'>p ∨ ¬p</span>.</p>"},
+   {tag:"Правило ⊥в", ops:[{fill:"G2",j:"⊥в {L3}, {H1}"}], refs:["L3","H1"],
+    note:"<p><span class='m'>p ∨ ¬p</span> и <span class='m'>¬(p ∨ ¬p)</span> противоречат друг другу: <span class='m'>⊥</span>.</p>"},
+   {tag:"Правило ¬в", ops:[{fill:"G1b",j:"¬в {H2}–{G2}"}], refs:["H2","G2"],
+    note:"<p>Допущение <span class='m'>p</span> привело к противоречию, значит, по <b>¬в</b> — <span class='m'>¬p</span>.</p>"},
+   {tag:"Правило ∨в", ops:[{fill:"G1a",j:"∨в {G1b}"}], refs:["G1b"],
+    note:"<p>Из <span class='m'>¬p</span> по <b>∨в</b> получаем <span class='m'>p ∨ ¬p</span>.</p>"},
+   {tag:"Правило ⊥в", ops:[{fill:"G1",j:"⊥в {G1a}, {H1}"}], refs:["G1a","H1"],
+    note:"<p>Снова противоречие с допущением <span class='m'>¬(p ∨ ¬p)</span>: цель <span class='m'>⊥</span> достигнута.</p>"},
+   {tag:"Правило ¬в", ops:[{fill:"G0a",j:"¬в {H1}–{G1}"}], refs:["H1","G1"],
+    note:"<p>Закрываем допущение <span class='m'>¬(p ∨ ¬p)</span>: по <b>¬в</b> получаем <span class='m'>¬¬(p ∨ ¬p)</span>.</p>"},
+   {tag:"Правило ¬и", ops:[{fill:"G0",j:"¬и {G0a}"}], refs:["G0a"],
+    note:"<p>Снимаем двойное отрицание: <span class='m'>p ∨ ¬p</span>.</p>"},
+   {tag:"Готово", cls:"fin", ops:[],
+    note:"<p>Вывод построен: это косвенный вывод. Противоречие с допущением пришлось получать дважды — сначала внутри допущения <span class='m'>p</span>, потом снаружи.</p>"}
+  ]}
+];
+
+/* build the frames of an example: frame k = rows after applying steps 0..k */
+function frames(ex){
+  let rows=[]; const out=[];
+  for(const st of ex.steps){
+    rows=rows.map(r=>({...r}));
+    const changed=[];
+    for(const op of st.ops){
+      if(op.goal||op.add){
+        const r={id:op.goal||op.add,d:op.d,f:op.f,hyp:!!op.hyp,goal:!!op.goal,j:op.j||"",g:op.g||""};
+        const i=op.before?rows.findIndex(x=>x.id===op.before):rows.length;
+        rows.splice(i,0,r); changed.push(r.id);
+      } else if(op.fill){
+        const r=rows.find(x=>x.id===op.fill); r.goal=false; r.j=op.j; changed.push(r.id);
+      }
+    }
+    out.push({rows,changed,refs:st.refs||[],tag:st.tag,cls:st.cls||"",note:st.note});
+  }
+  return out;
+}
+
+const $=id=>document.getElementById(id);
+let exI=0, fr=[], k=0;
+
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}
+
+function render(){
+  const F=fr[k];
+  const num={}; let n=0;
+  F.rows.forEach(r=>{if(!r.goal)num[r.id]=++n});
+  const byId={}; F.rows.forEach(r=>byId[r.id]=r);
+  const inHyp=new Set(F.rows.filter(r=>r.hyp&&r.g).map(r=>r.g));
+  let h="<table class='fitch'><tbody>";
+  F.rows.forEach((r,i)=>{
+    if(r.goal&&inHyp.has(r.id))return;
+    const cls=[r.goal?"goal":"",r.hyp?"hyp":"",F.changed.includes(r.id)?"new":"",F.refs.includes(r.id)?"ref":""].filter(Boolean).join(" ");
+    let bars=""; for(let b=0;b<r.d;b++)bars+="<span class='bar'></span>";
+    let j=r.goal?"<i>цель</i>":esc(r.j).replace(/\{(\w+)\}/g,(m,id)=>num[id]||"?");
+    if(r.hyp&&r.g&&byId[r.g]){const gr=byId[r.g];j+=", <span class='"+(gr.goal?"cg open":"cg")+"'>ц: "+esc(gr.f)+"</span>"}
+    h+="<tr class='"+cls+"'><td class='num'>"+(r.goal?"":num[r.id])+"</td><td><div class='f'>"+bars+"<span class='txt'>"+esc(r.f)+"</span></div></td><td class='just'>"+j+"</td></tr>";
+  });
+  $("proof").innerHTML=h+"</tbody></table>";
+  $("tag").innerHTML="<span class='step-tag "+F.cls+"'>Шаг "+(k+1)+". "+F.tag+"</span>";
+  $("note").innerHTML=F.note;
+  const goals=F.rows.filter(r=>r.goal);
+  $("goals").innerHTML=goals.length
+    ?"<h2 style='margin-top:12px'>Что осталось получить (первая — текущая цель)</h2><ol>"+goals.map((g,i)=>"<li>"+(i?"":"<b>")+esc(g.f)+(i?"":"</b>")+"</li>").join("")+"</ol>"
+    :"<h2 style='margin-top:12px'>Цели</h2><p class='empty'>Все цели достигнуты.</p>";
+  $("counter").textContent="Кадр "+(k+1)+" из "+fr.length;
+  $("prev").disabled=$("first").disabled=k===0;
+  $("next").disabled=k===fr.length-1;
+  $("dots").innerHTML=fr.map((_,i)=>"<i class='"+(i<=k?"on":"")+"' data-i='"+i+"' title='Кадр "+(i+1)+"'></i>").join("");
+  try{history.replaceState(null,"","#"+EX[exI].key+"-"+(k+1))}catch(e){}
+}
+
+function pick(i,step){
+  exI=i; fr=frames(EX[i]); k=Math.max(0,Math.min(fr.length-1,step||0));
+  [...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+  $("task").innerHTML=EX[i].task;
+  render();
+}
+
+$("tabs").innerHTML=EX.map((e,i)=>"<button type='button' data-i='"+i+"'>"+e.title+"</button>").join("");
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)});
+$("next").onclick=()=>{if(k<fr.length-1){k++;render()}};
+$("prev").onclick=()=>{if(k>0){k--;render()}};
+$("first").onclick=()=>{k=0;render()};
+$("dots").addEventListener("click",e=>{if(e.target.dataset.i){k=+e.target.dataset.i;render()}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){$("next").click()} else if(e.key==="ArrowLeft"){$("prev").click()}
+});
+// #h2-3 opens example "h2" at frame 3
+function fromHash(){const m=/^#(\w+)-(\d+)$/.exec(location.hash||"");const i=m?EX.findIndex(e=>e.key===m[1]):-1;pick(i<0?0:i,m?+m[2]-1:0)}
+fromHash();
+window.addEventListener("hashchange",fromHash);
+</script>
+</body>
+</html>
